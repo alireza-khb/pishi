@@ -6,7 +6,8 @@ It wanders to random spots, chases your mouse pointer now and then,
 sits down, stretches, and lies down for naps.
 
 If a `cat/` folder of frames sits next to this file, those are used
-(walk, sit, stretch and sleep cycles). Otherwise, or with --style pixel,
+(walk, sit, stretch and sleep cycles). `cat/black/` holds the same frames
+recoloured as a black cat (--coat black, or "Add a black cat" in the tray). Otherwise, or with --style pixel,
 a small built-in pixel-art cat is drawn instead. The cat lives in a tiny, frameless,
 always-on-top window that ignores mouse clicks, so it never gets in
 your way.
@@ -215,15 +216,26 @@ def load_config():
         return {}
 
 
-def load_photo_frames(size):
-    """Load cat/<anim><n>.png frames. Returns {anim: [QPixmap, ...]} or None."""
-    if not os.path.isdir(FRAME_DIR):
+COATS = ("white", "black")   # white = cat/, black = cat/black/
+
+
+def coat_dir(coat):
+    return FRAME_DIR if coat == "white" else os.path.join(FRAME_DIR, coat)
+
+
+def load_photo_frames(size, coat="white"):
+    """Load cat/<anim><n>.png frames (cat/<coat>/ for other coats).
+    Returns {anim: [QPixmap, ...]} or None."""
+    frame_dir = coat_dir(coat)
+    if not os.path.isdir(frame_dir):
+        frame_dir = FRAME_DIR
+    if not os.path.isdir(frame_dir):
         return None
     anims = {}
     for name in ANIMS + OPTIONAL_ANIMS:
         frames, n = [], 1
-        while os.path.exists(os.path.join(FRAME_DIR, f"{name}{n}.png")):
-            pm = QPixmap(os.path.join(FRAME_DIR, f"{name}{n}.png"))
+        while os.path.exists(os.path.join(frame_dir, f"{name}{n}.png")):
+            pm = QPixmap(os.path.join(frame_dir, f"{name}{n}.png"))
             if size != 1.0:
                 pm = pm.scaled(int(pm.width() * size), int(pm.height() * size),
                                Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -268,7 +280,7 @@ class Cat(QWidget):
         self.setWindowTitle("Pishi")
         self.args = args
 
-        anims = None if args.style == "pixel" else load_photo_frames(0.55 * args.size)
+        anims = None if args.style == "pixel" else load_photo_frames(0.55 * args.size, args.coat)
         self.photo = anims is not None
         if not self.photo:
             anims = load_pixel_frames(args.color, max(1, round(3 * args.size)))
@@ -765,6 +777,21 @@ def app_icon():
     return None if icon.isNull() else icon
 
 
+def spawn_cat(args, cats, coat=None, color=None):
+    a = argparse.Namespace(**vars(args))
+    if coat:
+        a.coat = coat
+    if color:
+        a.color = color
+    c = Cat(a)
+    if cats:  # stand next to the others, not on top of them
+        c.x += random.randint(-250, 250)
+    c.place()
+    c.show()
+    cats.append(c)
+    return c
+
+
 def make_tray(app, cats):
     if not QSystemTrayIcon.isSystemTrayAvailable():
         return None
@@ -789,12 +816,32 @@ def make_tray(app, cats):
             extras.append(act)
     nap = QAction("Take a nap", menu)
     nap.triggered.connect(lambda: [c.nap() for c in cats])
+    adders = []
+    if cat.photo:
+        for coat in COATS:
+            if os.path.isdir(coat_dir(coat)):
+                act = QAction(f"Add a {coat} cat", menu)
+                act.triggered.connect(lambda _=False, k=coat: spawn_cat(cats[0].args, cats, k))
+                adders.append(act)
+    remove = QAction("Send a cat away", menu)
+
+    def remove_cat():
+        if len(cats) > 1:
+            c = cats.pop()
+            c.hide()
+            c.deleteLater()
+    remove.triggered.connect(remove_cat)
     quit_ = QAction("Quit", menu)
     quit_.triggered.connect(app.quit)
     menu.addAction(chase)
     for act in extras:
         menu.addAction(act)
     menu.addAction(nap)
+    if adders:
+        menu.addSeparator()
+        for act in adders:
+            menu.addAction(act)
+        menu.addAction(remove)
     menu.addSeparator()
     menu.addAction(quit_)
     tray.setContextMenu(menu)
@@ -812,6 +859,8 @@ def main():
                     help="size multiplier, e.g. 0.7 or 1.5 (default 1)")
     ap.add_argument("--speed", type=float, default=None,
                     help="walking pace multiplier, e.g. 0.7 slower or 1.5 faster (default 1)")
+    ap.add_argument("--coat", choices=COATS + ("both",), default="white",
+                    help="white or black cat, or 'both' for one of each (default white)")
     ap.add_argument("--color", choices=sorted(PALETTES), default="ginger",
                     help="coat colour for the pixel cat")
     ap.add_argument("--wander", action="store_true",
@@ -826,7 +875,8 @@ def main():
                     help="let clicks pass through the cat (no clicking or dragging it)")
     ap.add_argument("--no-run", dest="run", action="store_false",
                     help="always walk, even for long drags")
-    ap.add_argument("--cats", type=int, default=1, help="how many cats (default 1)")
+    ap.add_argument("--cats", type=int, default=1,
+                    help="how many cats (default 1; extra cats take turns being white and black)")
     args = ap.parse_args()
     if not args.wander:
         args.chase = False
@@ -848,15 +898,14 @@ def main():
 
     cats = []
     colors = sorted(PALETTES)
-    for i in range(max(1, args.cats)):
-        a = argparse.Namespace(**vars(args))
-        if i > 0:  # extra pixel cats get the other coats in turn
-            a.color = colors[(colors.index(args.color) + i) % len(colors)]
-        c = Cat(a)
-        c.x += random.randint(-250, 250)
-        c.place()
-        c.show()
-        cats.append(c)
+    n = max(1, args.cats)
+    if args.coat == "both":
+        args.coat, n = "white", max(2, n)
+    first = COATS.index(args.coat)
+    for i in range(n):
+        # extra cats take turns: white/black photo cats, other pixel coats
+        spawn_cat(args, cats, COATS[(first + i) % len(COATS)],
+                  colors[(colors.index(args.color) + i) % len(colors)])
     tray = make_tray(app, cats)
 
     run = getattr(app, "exec", None) or app.exec_

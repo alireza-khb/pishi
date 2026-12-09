@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New **black cat**: the same animations, recoloured (amber eyes, red collar, gold bell). Frames in `cat/black/`.
+- `--coat black` for a black cat, `--coat both` for one of each; extra `--cats` take turns being white and black.
+- Tray menu: *Add a white cat*, *Add a black cat*, *Send a cat away*.
+- `tools/make-black-cat.py` rebuilds `cat/black/` from the white frames (needs numpy, scipy, Pillow).
+
 ## 2.1.0 (2026-12-09)
 
 - Renamed from Scamper to **Pishi**.

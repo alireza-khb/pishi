@@ -4,7 +4,7 @@
 
 <h1 align="center">Pishi</h1>
 
-<p align="center"><b>A white cat that lives on your Linux desktop.</b></p>
+<p align="center"><b>A white (or black) cat that lives on your Linux desktop.</b></p>
 
 <p align="center">
   <a href="https://github.com/alireza-khb/pishi/releases/latest"><img src="https://img.shields.io/github/v/release/alireza-khb/pishi?label=download&color=c8834f" alt="Latest release"></a>
@@ -121,7 +121,7 @@ Just want to try it without installing? Run `python3 pishi.py` in the unzipped f
   and walks to that spot. For long drags (about 500 pixels or more) it runs, then slows
   to a walk for the last few steps.
 * **Tray menu** (right-click the tray icon): *Walk around on its own*, *Play with a butterfly*,
-  *Take a nap* and *Quit*.
+  *Take a nap*, *Add a white cat*, *Add a black cat*, *Send a cat away* and *Quit*.
 * Everywhere outside the cat, clicks go to your windows as usual.
 
 ### Options
@@ -129,7 +129,9 @@ Just want to try it without installing? Run `python3 pishi.py` in the unzipped f
 ```
 --size N          size multiplier, e.g. 0.7 or 1.5 (default 1; try 1.5 on 4K)
 --speed N         walking pace multiplier, e.g. 0.7 slower or 1.5 faster (default 1)
---cats N          more cats
+--coat black      a black cat instead of the white one
+--coat both       one white and one black cat
+--cats N          more cats (they take turns being white and black)
 --style pixel     use the built-in pixel-art cat instead of the cat/ frames
 --color ginger|grey|black|cream   coat colour for the pixel cat
 --no-run          always walk, even for long drags
@@ -139,7 +141,7 @@ Just want to try it without installing? Run `python3 pishi.py` in the unzipped f
 --click-through   let clicks pass through the cat (turns off click and drag)
 ```
 
-Example: `python3 pishi.py --cats 2 --size 1.3`
+Example: `python3 pishi.py --coat both --size 1.3`
 
 From a terminal, pass options to `pishi` (package) or `python3 pishi.py` (zip).
 To use them from the app menu, copy the launcher to `~/.local/share/applications/pishi.desktop`
