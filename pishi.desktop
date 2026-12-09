@@ -2,7 +2,7 @@
 Type=Application
 Name=Pishi
 GenericName=Desktop Cat
-Comment=A white cat that lives on your desktop
+Comment=A white or black cat that lives on your desktop
 Exec=python3 %h/.local/share/pishi/pishi.py
 Icon=pishi
 Terminal=false

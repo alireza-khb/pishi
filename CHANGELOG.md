@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.0 (2026-12-09)
 
 - New **black cat**: the same animations, recoloured (amber eyes, red collar, gold bell). Frames in `cat/black/`.
 - `--coat black` for a black cat, `--coat both` for one of each; extra `--cats` take turns being white and black.

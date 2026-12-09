@@ -45,7 +45,7 @@ Depends: python3, python3-pyqt5
 Installed-Size: $size
 Maintainer: alireza-khb <alireza-khb@users.noreply.github.com>
 Homepage: https://github.com/alireza-khb/pishi
-Description: white cat that lives on your desktop
+Description: white or black cat that lives on your desktop
  Pishi sits on your Linux desktop, plays with a butterfly, stretches and
  naps. Click it to change its pose, or drag from it to make it walk.
 CTL
@@ -67,7 +67,7 @@ if command -v rpmbuild >/dev/null; then
 Name:           pishi
 Version:        $version
 Release:        1
-Summary:        A white cat that lives on your desktop
+Summary:        A white or black cat that lives on your desktop
 License:        MIT
 URL:            https://github.com/alireza-khb/pishi
 BuildArch:      noarch
