@@ -42,25 +42,47 @@ does a big stretch, or curls up for a nap. It floats above your windows.
 Click it to change its pose, or drag from it to make it walk (or run) somewhere.
 Start it with `--wander` if you'd rather it roamed around and chased your mouse.
 
-**Quick start** (Ubuntu/Debian; other distros in [Install](#install)):
-
-```sh
-sudo apt install python3-pyqt5 unzip wget
-wget https://github.com/alireza-khb/pishi/releases/latest/download/pishi.zip
-unzip pishi.zip && cd pishi && ./install.sh
-```
+**Quick start:** download the `.deb` (Ubuntu, Debian, Mint) or `.rpm` (Fedora, openSUSE) from the
+[latest release](https://github.com/alireza-khb/pishi/releases/latest) and double-click it.
+Other distros: see [Install](#install).
 
 ## Requirements
 
 * Linux with an X11 session, or Wayland with XWayland (see [X11 vs Wayland](#x11-vs-wayland))
 * Python 3.8 or newer (already on almost every distro)
-* Qt for Python: PyQt5, PySide6 or PySide2, whichever you have
+* Qt for Python: PyQt5, PySide6 or PySide2 (the .deb and .rpm packages install it for you)
 
 ## Install
 
-### 1. Install Qt for Python
+### Easiest: install the package
 
-Pick the line for your distro (system packages, no pip needed):
+Download the file for your distro from the [latest release](https://github.com/alireza-khb/pishi/releases/latest),
+then double-click it to open it in your software center and click **Install**.
+It installs Qt for Python automatically and puts **Pishi** in your app menu.
+
+| Distro | File | Or from a terminal |
+|---|---|---|
+| Ubuntu, Debian, Mint, Pop!_OS, Zorin | `pishi_<version>_all.deb` | `sudo apt install ./pishi_*_all.deb` |
+| Fedora | `pishi-<version>-1.noarch.rpm` | `sudo dnf install ./pishi-*.noarch.rpm` |
+| openSUSE | `pishi-<version>-1.noarch.rpm` | `sudo zypper install ./pishi-*.noarch.rpm` |
+
+Then open **Pishi** from your app menu, or run `pishi` in a terminal
+(`pishi --help` lists the options).
+
+To start it when you log in, copy its launcher to your autostart folder:
+
+```sh
+mkdir -p ~/.config/autostart && cp /usr/share/applications/pishi.desktop ~/.config/autostart/
+```
+
+To remove it: `sudo apt remove pishi` (Debian/Ubuntu), `sudo dnf remove pishi` (Fedora),
+or `sudo zypper remove pishi` (openSUSE).
+
+### Any distro: the zip
+
+Use this on Arch and other distros, or if you'd rather not use sudo.
+
+**1. Install Qt for Python.** Pick the line for your distro:
 
 | Distro | Command |
 |---|---|
@@ -74,34 +96,19 @@ Or with pip, on any distro: `pip install --user PySide6`. If PySide6 then says t
 `sudo apt install libxcb-cursor0` (Debian/Ubuntu), `sudo dnf install xcb-util-cursor` (Fedora),
 `sudo pacman -S xcb-util-cursor` (Arch).
 
-### 2. Download Pishi
-
-Download **pishi.zip** from the [latest release](https://github.com/alireza-khb/pishi/releases/latest)
-and unzip it, or from a terminal:
+**2. Download and install Pishi:**
 
 ```sh
 wget https://github.com/alireza-khb/pishi/releases/latest/download/pishi.zip
 unzip pishi.zip
 cd pishi
-```
-
-Or clone the repository:
-
-```sh
-git clone https://github.com/alireza-khb/pishi.git
-cd pishi
-```
-
-### 3. Install it
-
-```sh
 ./install.sh              # adds Pishi to your app menu
 ./install.sh --autostart  # same, and starts Pishi when you log in
 ```
 
 This installs for your user only (no sudo): the app goes to `~/.local/share/pishi`,
 the icon into your icon theme, and a launcher into your app menu.
-Then open **Pishi** from the app menu.
+To remove it, run `./uninstall.sh` from the same folder.
 
 Just want to try it without installing? Run `python3 pishi.py` in the unzipped folder.
 
@@ -134,10 +141,9 @@ Just want to try it without installing? Run `python3 pishi.py` in the unzipped f
 
 Example: `python3 pishi.py --cats 2 --size 1.3`
 
-To use options from the app menu, edit the `Exec=` line in
-`~/.local/share/applications/pishi.desktop` (and `~/.config/autostart/pishi.desktop`
-if you use autostart), for example
-`Exec=python3 /home/you/.local/share/pishi/pishi.py --size 1.3`.
+From a terminal, pass options to `pishi` (package) or `python3 pishi.py` (zip).
+To use them from the app menu, copy the launcher to `~/.local/share/applications/pishi.desktop`
+(if it isn't there already) and add them to its `Exec=` line, for example `Exec=pishi --size 1.3`.
 
 ### Stop it
 
@@ -147,19 +153,17 @@ if you use autostart), for example
 
 ## Update
 
-Download the new release, unzip it, and run `./install.sh` again. It replaces the old files.
-(If you had the older version called Scamper, `install.sh` removes it for you.)
+* **Package:** download the new `.deb` or `.rpm` and install it the same way. It replaces the old version.
+* **Zip:** download the new `pishi.zip`, unzip it and run `./install.sh` again.
+  (If you had the older version called Scamper, `install.sh` removes it for you.)
 
 ## Uninstall
 
-From the unzipped folder:
-
-```sh
-./uninstall.sh
-```
-
-It stops the cat and deletes everything `install.sh` added
-(the app, its icon, the menu entry and the autostart entry).
+* **Package:** `sudo apt remove pishi` (Debian/Ubuntu), `sudo dnf remove pishi` (Fedora),
+  or `sudo zypper remove pishi` (openSUSE). Also delete `~/.config/autostart/pishi.desktop`
+  if you added it.
+* **Zip:** run `./uninstall.sh` from the unzipped folder. It stops the cat and deletes
+  everything `install.sh` added (the app, its icon, the menu entry and the autostart entry).
 
 ## X11 vs Wayland
 
@@ -181,7 +185,7 @@ For the best experience, pick an "X11"/"Xorg" session from your login screen's g
 
 ## Troubleshooting
 
-* **Nothing shows up:** run `python3 ~/.local/share/pishi/pishi.py` in a terminal and read the
+* **Nothing shows up:** run `pishi` (package) or `python3 ~/.local/share/pishi/pishi.py` (zip) in a terminal and read the
   error. "Could not load the Qt platform plugin xcb" means a missing library, see step 1.
 * **Clicking the cat does nothing:** make sure you didn't start it with `--click-through`.
 * **No icon in the menu right after installing:** log out and back in, or restart your panel.
@@ -211,6 +215,8 @@ pishi.desktop     app-menu launcher template
 install.sh        per-user installer (--autostart optional)
 uninstall.sh      removes everything install.sh added
 docs/             images used in this README
+packaging/        build-packages.sh: builds the .deb, .rpm and zip into dist/
+.github/          workflow that builds the packages and attaches them to each release
 ```
 
 ## License

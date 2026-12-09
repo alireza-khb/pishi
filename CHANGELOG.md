@@ -6,6 +6,7 @@
 - New app icon (Pishi's own head with collar and bell), shown in the app menu, dock and tray.
 - `install.sh` installs the icon into your icon theme and removes an old Scamper install.
 - `uninstall.sh` also removes the icon.
+- New .deb (Debian, Ubuntu, Mint) and .rpm (Fedora, openSUSE) packages: double-click to install, Qt comes along automatically.
 
 ## 2.0.0 (2026-11-27)
 
