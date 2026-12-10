@@ -3,9 +3,10 @@
 ## 2.3.0 (2026-12-10)
 
 - *Stretch* in the tray menu.
+- *Size* menu (tray and right-click): Bigger, Smaller, or Small / Medium / Large / Extra large; changes the cats right away.
 - Right-click a cat: play, stretch or nap, *Make it white* / *Make it black*, add a cat, or send this cat away (the white one too).
 - Tray menu: *Cat colour* switches all cats to white or black; *Send the white/black cat away*.
-- Pishi remembers your cats (colours and how many) in `~/.config/pishi/settings.json` and starts with them next time.
+- Pishi remembers your cats (colours, how many, and size) in `~/.config/pishi/settings.json` and starts with them next time.
 
 ## 2.2.0 (2026-12-09)
 

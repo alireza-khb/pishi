@@ -787,6 +787,32 @@ class Cat(QWidget):
         self.zz_cache.clear()
         self.pm = None
 
+    def set_size(self, size):
+        """Make this cat bigger or smaller on the fly; its feet stay put."""
+        if abs(size - self.args.size) < 1e-6:
+            return
+        if self.photo:
+            anims = load_photo_frames(0.55 * size, self.args.coat)
+        else:
+            anims = load_pixel_frames(self.args.color, max(1, round(3 * size)))
+        if not anims:
+            return
+        k = size / self.args.size
+        self.args.size = size
+        self.anims = {name: {False: fr, True: [mirrored(p) for p in fr]}
+                      for name, fr in anims.items()}
+        first = self.anims["walk"][False][0]
+        self.w, self.h = first.width(), first.height()
+        self.stride *= k
+        self.run_stride *= k
+        self.run_dist = max(450, 3 * self.w)
+        self.masks.clear()
+        self.zz_cache.clear()
+        self.pm = None
+        self.clearMask()
+        self.resize(self.w, self.h)
+        self.place()
+
     def contextMenuEvent(self, event):
         """Right-click on a cat: change its colour or send it away."""
         if self.menu_hook:
@@ -839,6 +865,29 @@ class Cats:
     def remember(self):
         if self.list and self.list[0].photo:
             save_settings(coats=[c.args.coat for c in self.list])
+        save_settings(size=self.args.size)
+
+    SIZES = (("Small", 0.7), ("Medium", 1.0), ("Large", 1.4), ("Extra large", 1.8))
+
+    def resize_all(self, size):
+        size = min(3.0, max(0.4, size))
+        self.args.size = size
+        for c in self.list:
+            c.set_size(size)
+        self.remember()
+
+    def size_menu(self, menu):
+        sub = menu.addMenu("Size")
+        sub.addAction("Bigger").triggered.connect(
+            lambda: self.resize_all(round(self.args.size * 1.2, 2)))
+        sub.addAction("Smaller").triggered.connect(
+            lambda: self.resize_all(round(self.args.size / 1.2, 2)))
+        sub.addSeparator()
+        for label, size in self.SIZES:
+            act = sub.addAction(label)
+            act.setCheckable(True)
+            act.setChecked(abs(self.args.size - size) < 0.01)
+            act.triggered.connect(lambda _=False, z=size: self.resize_all(z))
 
     def add(self, coat=None, color=None, remember=True):
         a = argparse.Namespace(**vars(self.args))
@@ -915,6 +964,8 @@ class Cats:
                     lambda _=False, n=name: cat.do_gesture(n))
         menu.addAction("Take a nap").triggered.connect(cat.nap)
         menu.addSeparator()
+        self.size_menu(menu)
+        menu.addSeparator()
         self.coats_menu(menu, cat)
         menu.addSeparator()
         menu.addAction("Quit").triggered.connect(self.app.quit)
@@ -950,6 +1001,7 @@ class Cats:
                     act.triggered.connect(lambda _=False, n=name: [c.do_gesture(n) for c in cats])
             menu.addAction("Take a nap").triggered.connect(lambda: [c.nap() for c in cats])
             menu.addSeparator()
+            self.size_menu(menu)
             self.coats_menu(menu)
             menu.addSeparator()
             menu.addAction("Quit").triggered.connect(self.app.quit)
@@ -967,8 +1019,9 @@ def main():
     ap = argparse.ArgumentParser(description="A cat that walks around your desktop.")
     ap.add_argument("--style", choices=("auto", "pixel"), default="auto",
                     help="'pixel' forces the built-in pixel cat (default: use cat/ frames if present)")
-    ap.add_argument("--size", type=float, default=1.0,
-                    help="size multiplier, e.g. 0.7 or 1.5 (default 1)")
+    ap.add_argument("--size", type=float, default=None,
+                    help="size multiplier, e.g. 0.7 or 1.5 (default: the size you "
+                         "picked last time in the menu, else 1)")
     ap.add_argument("--speed", type=float, default=None,
                     help="walking pace multiplier, e.g. 0.7 slower or 1.5 faster (default 1)")
     ap.add_argument("--coat", choices=COATS + ("both",), default=None,
@@ -1010,6 +1063,11 @@ def main():
     keepalive.start(250)
 
     colors = sorted(PALETTES)
+    if args.size is None:
+        try:
+            args.size = min(3.0, max(0.4, float(load_settings().get("size", 1.0))))
+        except (TypeError, ValueError):
+            args.size = 1.0
     if args.coat is None and args.cats is None:
         # no options given: bring back the cats from last time
         coats = [k for k in load_settings().get("coats", []) if k in COATS][:20]
