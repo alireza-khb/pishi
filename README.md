@@ -120,10 +120,10 @@ Just want to try it without installing? Run `python3 pishi.py` in the unzipped f
 * **Drag from the cat**: press on it, drag the pointer somewhere and let go. The cat gets up
   and walks to that spot. For long drags (about 500 pixels or more) it runs, then slows
   to a walk for the last few steps.
-* **Right-click the cat** to make it white or black, add another cat, or send this cat away
+* **Right-click the cat** to make it play, stretch or nap, make it white or black, add another cat, or send this cat away
   (sending the last cat away quits Pishi).
 * **Tray menu** (right-click the tray icon): *Walk around on its own*, *Play with a butterfly*,
-  *Take a nap*, *Cat colour* (white or black), *Add a white cat*, *Add a black cat*,
+  *Stretch*, *Take a nap*, *Cat colour* (white or black), *Add a white cat*, *Add a black cat*,
   *Send the white/black cat away* and *Quit*.
 * Pishi remembers your cats: next time it starts with the same colours and number of cats.
 * Everywhere outside the cat, clicks go to your windows as usual.

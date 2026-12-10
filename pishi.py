@@ -908,6 +908,13 @@ class Cats:
 
     def cat_menu(self, cat, pos):
         menu = QMenu()
+        for name, label in (("scratch", "Scratch!"), ("play", "Play with a butterfly"),
+                            ("stretch", "Stretch")):
+            if name in cat.anims:
+                menu.addAction(label).triggered.connect(
+                    lambda _=False, n=name: cat.do_gesture(n))
+        menu.addAction("Take a nap").triggered.connect(cat.nap)
+        menu.addSeparator()
         self.coats_menu(menu, cat)
         menu.addSeparator()
         menu.addAction("Quit").triggered.connect(self.app.quit)
@@ -936,7 +943,8 @@ class Cats:
                     c.args.wander = on
                     c.args.chase = on
             chase.toggled.connect(set_wander)
-            for name, label in (("scratch", "Scratch!"), ("play", "Play with a butterfly")):
+            for name, label in (("scratch", "Scratch!"), ("play", "Play with a butterfly"),
+                                ("stretch", "Stretch")):
                 if name in cat.anims:
                     act = menu.addAction(label)
                     act.triggered.connect(lambda _=False, n=name: [c.do_gesture(n) for c in cats])
