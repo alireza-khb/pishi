@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pishi - a little cat that walks around your Linux desktop.
+Pishi - a little cat that walks around your Ubuntu desktop.
 
 It wanders to random spots, chases your mouse pointer now and then,
 sits down, stretches, and lies down for naps.
@@ -57,11 +57,8 @@ except ImportError:
                                            QSystemTrayIcon, QWidget)
             QT_API = "PySide2"
         except ImportError:
-            sys.exit("pishi needs Qt for Python. Install one of:\n"
-                     "  pip install PySide6\n"
-                     "  sudo apt install python3-pyqt5      (Debian/Ubuntu)\n"
-                     "  sudo dnf install python3-qt5        (Fedora)\n"
-                     "  sudo pacman -S python-pyqt5         (Arch)")
+            sys.exit("pishi needs Qt for Python. Install it with:\n"
+                     "  sudo apt install python3-pyqt5")
 
 
 # ---------------------------------------------------------------------------

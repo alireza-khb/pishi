@@ -1,6 +1,6 @@
-# When you publish a release on GitHub, this builds pishi.zip, the .deb and
-# the .rpm from that release's code and attaches them to the release.
-name: Build packages
+# When you publish a release on GitHub, this builds the Ubuntu .deb from that
+# release's code and attaches it to the release.
+name: Build the .deb
 
 on:
   release:
@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install packaging tools
-        run: sudo apt-get update && sudo apt-get install -y rpm zip
       - name: Build
         run: ./packaging/build-packages.sh
       - name: Attach to the release

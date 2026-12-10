@@ -4,13 +4,11 @@
 
 <h1 align="center">Pishi</h1>
 
-<p align="center"><b>A white (or black) cat that lives on your Linux desktop.</b></p>
+<p align="center"><b>A white (or black) cat that lives on your Ubuntu desktop.</b></p>
 
 <p align="center">
   <a href="https://github.com/alireza-khb/pishi/releases/latest"><img src="https://img.shields.io/github/v/release/alireza-khb/pishi?label=download&color=c8834f" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/platform-Linux-informational?logo=linux&logoColor=white" alt="Linux">
-  <img src="https://img.shields.io/badge/python-3.8%2B-blue?logo=python&logoColor=white" alt="Python 3.8+">
-  <img src="https://img.shields.io/badge/Qt-PyQt5%20%7C%20PySide6-41cd52?logo=qt&logoColor=white" alt="Qt">
+  <img src="https://img.shields.io/badge/platform-Ubuntu-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
 </p>
 
@@ -25,12 +23,11 @@
 ## Contents
 
 - [About](#about)
-- [Requirements](#requirements)
 - [Install](#install)
 - [Using Pishi](#using-pishi)
 - [Update](#update)
 - [Uninstall](#uninstall)
-- [X11 vs Wayland](#x11-vs-wayland)
+- [Wayland](#wayland)
 - [Troubleshooting](#troubleshooting)
 - [How it works](#how-it-works)
 - [License](#license)
@@ -40,77 +37,32 @@
 Pishi sits wherever you put it and, every now and then, plays with a butterfly,
 does a big stretch, or curls up for a nap. It floats above your windows.
 Click it to change its pose, or drag from it to make it walk (or run) somewhere.
+Right-click it to make it white or black, bigger or smaller, or to add more cats.
 Start it with `--wander` if you'd rather it roamed around and chased your mouse.
 
-**Quick start:** download the `.deb` (Ubuntu, Debian, Mint) or `.rpm` (Fedora, openSUSE) from the
-[latest release](https://github.com/alireza-khb/pishi/releases/latest) and double-click it.
-Other distros: see [Install](#install).
-
-## Requirements
-
-* Linux with an X11 session, or Wayland with XWayland (see [X11 vs Wayland](#x11-vs-wayland))
-* Python 3.8 or newer (already on almost every distro)
-* Qt for Python: PyQt5, PySide6 or PySide2 (the .deb and .rpm packages install it for you)
+Pishi is made for **Ubuntu** (22.04 and newer).
 
 ## Install
 
-### Easiest: install the package
+1. Download `pishi_<version>_all.deb` from the
+   [latest release](https://github.com/alireza-khb/pishi/releases/latest).
+2. Double-click it to open it in App Center and click **Install**, or from a terminal
+   in your Downloads folder:
 
-Download the file for your distro from the [latest release](https://github.com/alireza-khb/pishi/releases/latest),
-then double-click it to open it in your software center and click **Install**.
-It installs Qt for Python automatically and puts **Pishi** in your app menu.
+   ```sh
+   sudo apt install ./pishi_*_all.deb
+   ```
 
-| Distro | File | Or from a terminal |
-|---|---|---|
-| Ubuntu, Debian, Mint, Pop!_OS, Zorin | `pishi_<version>_all.deb` | `sudo apt install ./pishi_*_all.deb` |
-| Fedora | `pishi-<version>-1.noarch.rpm` | `sudo dnf install ./pishi-*.noarch.rpm` |
-| openSUSE | `pishi-<version>-1.noarch.rpm` | `sudo zypper install ./pishi-*.noarch.rpm` |
+3. Open **Pishi** from your app menu, or run `pishi` in a terminal
+   (`pishi --help` lists the options).
 
-Then open **Pishi** from your app menu, or run `pishi` in a terminal
-(`pishi --help` lists the options).
+The package installs everything Pishi needs (Python and Qt) for you.
 
 To start it when you log in, copy its launcher to your autostart folder:
 
 ```sh
 mkdir -p ~/.config/autostart && cp /usr/share/applications/pishi.desktop ~/.config/autostart/
 ```
-
-To remove it: `sudo apt remove pishi` (Debian/Ubuntu), `sudo dnf remove pishi` (Fedora),
-or `sudo zypper remove pishi` (openSUSE).
-
-### Any distro: the zip
-
-Use this on Arch and other distros, or if you'd rather not use sudo.
-
-**1. Install Qt for Python.** Pick the line for your distro:
-
-| Distro | Command |
-|---|---|
-| Ubuntu, Debian, Mint, Pop!_OS | `sudo apt install python3-pyqt5` |
-| Fedora | `sudo dnf install python3-qt5` |
-| Arch, Manjaro, EndeavourOS | `sudo pacman -S python-pyqt5` |
-| openSUSE | `sudo zypper install python3-qt5` |
-
-Or with pip, on any distro: `pip install --user PySide6`. If PySide6 then says the
-"xcb" plugin can't load, install the missing library:
-`sudo apt install libxcb-cursor0` (Debian/Ubuntu), `sudo dnf install xcb-util-cursor` (Fedora),
-`sudo pacman -S xcb-util-cursor` (Arch).
-
-**2. Download and install Pishi:**
-
-```sh
-wget https://github.com/alireza-khb/pishi/releases/latest/download/pishi.zip
-unzip pishi.zip
-cd pishi
-./install.sh              # adds Pishi to your app menu
-./install.sh --autostart  # same, and starts Pishi when you log in
-```
-
-This installs for your user only (no sudo): the app goes to `~/.local/share/pishi`,
-the icon into your icon theme, and a launcher into your app menu.
-To remove it, run `./uninstall.sh` from the same folder.
-
-Just want to try it without installing? Run `python3 pishi.py` in the unzipped folder.
 
 ## Using Pishi
 
@@ -145,9 +97,9 @@ Just want to try it without installing? Run `python3 pishi.py` in the unzipped f
 --click-through   let clicks pass through the cat (turns off click and drag)
 ```
 
-Example: `python3 pishi.py --coat both --size 1.3`
+Example: `pishi --coat both --size 1.3`
 
-From a terminal, pass options to `pishi` (package) or `python3 pishi.py` (zip).
+From a terminal, pass options to `pishi`.
 To use them from the app menu, copy the launcher to `~/.local/share/applications/pishi.desktop`
 (if it isn't there already) and add them to its `Exec=` line, for example `Exec=pishi --size 1.3`.
 
@@ -155,48 +107,43 @@ To use them from the app menu, copy the launcher to `~/.local/share/applications
 
 * Right-click the tray icon and pick **Quit**, or
 * press **Ctrl+C** in the terminal you started it from, or
-* run `pkill -f pishi.py`.
+* run `pkill -f pishi.py`, or
+* right-click the last cat and pick **Send Pishi away (quit)**.
 
 ## Update
 
-* **Package:** download the new `.deb` or `.rpm` and install it the same way. It replaces the old version.
-* **Zip:** download the new `pishi.zip`, unzip it and run `./install.sh` again.
-  (If you had the older version called Scamper, `install.sh` removes it for you.)
+Download the new `.deb` and install it the same way. It replaces the old version.
 
 ## Uninstall
 
-* **Package:** `sudo apt remove pishi` (Debian/Ubuntu), `sudo dnf remove pishi` (Fedora),
-  or `sudo zypper remove pishi` (openSUSE). Also delete `~/.config/autostart/pishi.desktop`
-  if you added it.
-* **Zip:** run `./uninstall.sh` from the unzipped folder. It stops the cat and deletes
-  everything `install.sh` added (the app, its icon, the menu entry and the autostart entry).
+```sh
+sudo apt remove pishi
+```
 
-## X11 vs Wayland
+Also delete `~/.config/autostart/pishi.desktop` if you added it, and `~/.config/pishi`
+to forget your saved cats and size.
 
-**X11** (Xfce, MATE, Cinnamon, i3, KDE or GNOME in an "X11"/"Xorg" session): everything works.
-You don't need a compositor; the window is cut to the cat's shape.
+If you installed an older version with `./install.sh`, run `./uninstall.sh` from that folder.
 
-**Wayland** (default on recent GNOME and KDE): Wayland doesn't let apps place their own
-windows or keep them on top, so Pishi starts itself through XWayland automatically.
+## Wayland
 
-* **GNOME on Wayland:** the cat runs, but it only sees the mouse pointer while the pointer
-  is over another XWayland window, so mouse chasing is patchy. GNOME also has no tray by
-  default: quit with `pkill -f pishi.py`, or install the "AppIndicator" GNOME extension.
-* **KDE Plasma on Wayland:** works well.
-* **Sway, Hyprland and other wlroots desktops:** if the window gets tiled, add a rule to
-  float it, for example in Sway: `for_window [title="Pishi"] floating enable, sticky enable`.
-* If XWayland is missing, install `xwayland` (`xorg-xwayland` on Arch).
+Ubuntu uses Wayland by default. Wayland doesn't let apps place their own windows or keep
+them on top, so Pishi starts itself through XWayland automatically. The cat works, but it
+only sees the mouse pointer while the pointer is over another XWayland window, so mouse
+chasing with `--wander` is patchy.
 
-For the best experience, pick an "X11"/"Xorg" session from your login screen's gear menu.
+Ubuntu shows Pishi's tray icon in the top bar. If you don't see it, right-click the cat
+for the same menu.
+
+For the best experience, pick **Ubuntu on Xorg** from the gear menu on the login screen.
 
 ## Troubleshooting
 
-* **Nothing shows up:** run `pishi` (package) or `python3 ~/.local/share/pishi/pishi.py` (zip) in a terminal and read the
-  error. "Could not load the Qt platform plugin xcb" means a missing library, see step 1.
+* **Nothing shows up:** run `pishi` in a terminal and read the error.
+  "Could not load the Qt platform plugin xcb" means a missing library:
+  `sudo apt install libxcb-cursor0`.
 * **Clicking the cat does nothing:** make sure you didn't start it with `--click-through`.
-* **No icon in the menu right after installing:** log out and back in, or restart your panel.
-* **Thin dark edge around the cat:** happens only on X11 with no compositor. Run a compositor
-  such as `picom` for smooth edges.
+* **No icon in the menu right after installing:** log out and back in.
 * **Cat is hidden behind fullscreen apps:** expected; fullscreen video and games cover everything.
 
 ## How it works
@@ -205,6 +152,7 @@ Each cat is a small frameless Qt window (always on top, no taskbar entry) shaped
 current frame. A 30 fps timer moves the window and plays the animations. The frames live in
 `cat/` (walk ×20, run ×17, sit, stretch, play and sleep ×30 each, plus `config.json` with
 their frame rate and stride). Frames face right and are mirrored for walking left.
+Settings (your cats and size) are saved in `~/.config/pishi/settings.json`.
 Without `cat/`, or with `--style pixel`, you get a small built-in pixel-art cat
 (<img src="docs/pixel-cat.png" height="20" alt="pixel cat">).
 
@@ -215,14 +163,15 @@ cat facing right).
 
 ```
 pishi.py          the app (single file)
-cat/              animation frames and config.json
+cat/              white cat animation frames and config.json
+cat/black/        the same frames as a black cat
+tools/            make-black-cat.py: rebuilds cat/black/ from the white frames
 icons/            app icon as PNGs in hicolor sizes (16 to 512 px)
 pishi.desktop     app-menu launcher template
-install.sh        per-user installer (--autostart optional)
-uninstall.sh      removes everything install.sh added
+install.sh        per-user install from a checkout (no sudo); uninstall.sh removes it
 docs/             images used in this README
-packaging/        build-packages.sh: builds the .deb, .rpm and zip into dist/
-.github/          workflow that builds the packages and attaches them to each release
+packaging/        build-packages.sh: builds the .deb into dist/
+.github/          workflow that builds the .deb and attaches it to each release
 ```
 
 ## License

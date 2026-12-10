@@ -11,7 +11,7 @@ dest="$data/pishi"
 
 if ! python3 -c "import PySide6" 2>/dev/null && ! python3 -c "import PyQt5" 2>/dev/null \
    && ! python3 -c "import PySide2" 2>/dev/null; then
-  echo "Note: Qt for Python is not installed yet. See README.md, step 1 (e.g. sudo apt install python3-pyqt5)."
+  echo "Note: Qt for Python is not installed yet. Run: sudo apt install python3-pyqt5."
 fi
 
 # Pishi used to be called Scamper: remove an old Scamper install if there is one.
