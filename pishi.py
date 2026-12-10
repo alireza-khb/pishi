@@ -217,6 +217,28 @@ def load_config():
 
 
 COATS = ("white", "black")   # white = cat/, black = cat/black/
+SETTINGS = os.path.join(os.environ.get("XDG_CONFIG_HOME") or
+                        os.path.expanduser("~/.config"), "pishi", "settings.json")
+
+
+def load_settings():
+    try:
+        with open(SETTINGS) as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_settings(**changes):
+    data = load_settings()
+    data.update(changes)
+    try:
+        os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
+        with open(SETTINGS, "w") as f:
+            json.dump(data, f)
+    except OSError:
+        pass
 
 
 def coat_dir(coat):
@@ -325,6 +347,7 @@ class Cat(QWidget):
         self.gestures = [g for g in GESTURES
                          if g in self.anims or g in ("stretch", "sleep")]
         self.click_i = 0
+        self.menu_hook = None   # set by main(): shows the right-click menu
         self.resize(self.w, self.h)
         self.masks = {}
         self.zz_cache = {}
@@ -750,6 +773,25 @@ class Cat(QWidget):
             self.go_posture("sitting")
             self.queue_sitting(random.randint(300, 450), stay=True)
 
+    def set_coat(self, coat):
+        """Swap this cat's fur colour on the fly (photo cats only)."""
+        if not self.photo or coat == self.args.coat:
+            return
+        anims = load_photo_frames(0.55 * self.args.size, coat)
+        if not anims:
+            return
+        self.args.coat = coat
+        self.anims = {name: {False: fr, True: [mirrored(p) for p in fr]}
+                      for name, fr in anims.items()}
+        self.masks.clear()
+        self.zz_cache.clear()
+        self.pm = None
+
+    def contextMenuEvent(self, event):
+        """Right-click on a cat: change its colour or send it away."""
+        if self.menu_hook:
+            self.menu_hook(self, event.globalPos())
+
     def do_gesture(self, name):
         self.interrupt()
         self.go_posture("sitting")
@@ -777,78 +819,140 @@ def app_icon():
     return None if icon.isNull() else icon
 
 
-def spawn_cat(args, cats, coat=None, color=None):
-    a = argparse.Namespace(**vars(args))
-    if coat:
-        a.coat = coat
-    if color:
-        a.color = color
-    c = Cat(a)
-    if cats:  # stand next to the others, not on top of them
-        c.x += random.randint(-250, 250)
-    c.place()
-    c.show()
-    cats.append(c)
-    return c
+class Cats:
+    """All the cats on screen, plus the menus that add, recolour and remove them.
+    The coats of the cats are remembered for next time."""
 
+    def __init__(self, app, args):
+        self.app, self.args, self.list = app, args, []
+        self.tray = None
 
-def make_tray(app, cats):
-    if not QSystemTrayIcon.isSystemTrayAvailable():
-        return None
-    cat = cats[0]
-    icon = app_icon() or QIcon(cat.anims["sit"][False][-1])
-    tray = QSystemTrayIcon(icon, app)
-    menu = QMenu()
-    chase = QAction("Walk around on its own", menu)
-    chase.setCheckable(True)
-    chase.setChecked(cat.args.wander)
+    def __iter__(self):
+        return iter(self.list)
 
-    def set_wander(on):
-        for c in cats:
-            c.args.wander = on
-            c.args.chase = on
-    chase.toggled.connect(set_wander)
-    extras = []
-    for name, label in (("scratch", "Scratch!"), ("play", "Play with a butterfly")):
-        if name in cat.anims:
-            act = QAction(label, menu)
-            act.triggered.connect(lambda _=False, n=name: [c.do_gesture(n) for c in cats])
-            extras.append(act)
-    nap = QAction("Take a nap", menu)
-    nap.triggered.connect(lambda: [c.nap() for c in cats])
-    adders = []
-    if cat.photo:
-        for coat in COATS:
-            if os.path.isdir(coat_dir(coat)):
-                act = QAction(f"Add a {coat} cat", menu)
-                act.triggered.connect(lambda _=False, k=coat: spawn_cat(cats[0].args, cats, k))
-                adders.append(act)
-    remove = QAction("Send a cat away", menu)
+    def __len__(self):
+        return len(self.list)
 
-    def remove_cat():
-        if len(cats) > 1:
-            c = cats.pop()
-            c.hide()
-            c.deleteLater()
-    remove.triggered.connect(remove_cat)
-    quit_ = QAction("Quit", menu)
-    quit_.triggered.connect(app.quit)
-    menu.addAction(chase)
-    for act in extras:
-        menu.addAction(act)
-    menu.addAction(nap)
-    if adders:
+    def __getitem__(self, i):
+        return self.list[i]
+
+    def remember(self):
+        if self.list and self.list[0].photo:
+            save_settings(coats=[c.args.coat for c in self.list])
+
+    def add(self, coat=None, color=None, remember=True):
+        a = argparse.Namespace(**vars(self.args))
+        if coat:
+            a.coat = coat
+        if color:
+            a.color = color
+        c = Cat(a)
+        c.menu_hook = self.cat_menu
+        if self.list:  # stand next to the others, not on top of them
+            c.x += random.randint(-250, 250)
+        c.place()
+        c.show()
+        self.list.append(c)
+        if remember:
+            self.remember()
+        return c
+
+    def remove(self, cat):
+        """Send a cat away. Sending the last one away quits Pishi."""
+        if cat not in self.list:
+            return
+        if len(self.list) == 1:
+            self.app.quit()
+            return
+        self.list.remove(cat)
+        cat.hide()
+        cat.deleteLater()
+        self.remember()
+
+    def recolour(self, cat, coat):
+        cat.set_coat(coat)
+        self.remember()
+
+    def coats_menu(self, menu, cat=None):
+        """Add 'Add a white cat', 'Make it black', ... items to `menu`."""
+        photo = self.list and self.list[0].photo
+        coats = [k for k in COATS if os.path.isdir(coat_dir(k))] if photo else []
+        if cat is not None and len(coats) > 1:
+            for coat in coats:
+                act = menu.addAction(f"Make it {coat}")
+                act.setCheckable(True)
+                act.setChecked(cat.args.coat == coat)
+                act.triggered.connect(lambda _=False, k=coat: self.recolour(cat, k))
+            menu.addSeparator()
+        elif cat is None and len(coats) > 1:
+            sub = menu.addMenu("Cat colour")
+            for coat in coats:
+                act = sub.addAction(coat.capitalize())
+                act.setCheckable(True)
+                act.setChecked(all(c.args.coat == coat for c in self.list))
+                act.triggered.connect(
+                    lambda _=False, k=coat: [self.recolour(c, k) for c in self.list])
+        for coat in coats:
+            act = menu.addAction(f"Add a {coat} cat")
+            act.triggered.connect(lambda _=False, k=coat: self.add(k))
+        if cat is not None:
+            act = menu.addAction("Send this cat away" if len(self.list) > 1
+                                 else "Send Pishi away (quit)")
+            act.triggered.connect(lambda: self.remove(cat))
+        else:
+            for coat in coats:
+                mine = [c for c in self.list if c.args.coat == coat]
+                if mine and len(self.list) > 1:
+                    act = menu.addAction(f"Send the {coat} cat away")
+                    act.triggered.connect(lambda _=False, m=mine[-1]: self.remove(m))
+
+    def cat_menu(self, cat, pos):
+        menu = QMenu()
+        self.coats_menu(menu, cat)
         menu.addSeparator()
-        for act in adders:
-            menu.addAction(act)
-        menu.addAction(remove)
-    menu.addSeparator()
-    menu.addAction(quit_)
-    tray.setContextMenu(menu)
-    tray.setToolTip("Pishi")
-    tray.show()
-    tray._menu = menu
-    return tray
+        menu.addAction("Quit").triggered.connect(self.app.quit)
+        run = getattr(menu, "exec", None) or menu.exec_
+        run(pos)
+
+    def make_tray(self):
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return None
+        cat = self.list[0]
+        icon = app_icon() or QIcon(cat.anims["sit"][False][-1])
+        tray = QSystemTrayIcon(icon, self.app)
+        menu = QMenu()
+        cats = self.list
+        args = self.args
+
+        def build():
+            menu.clear()
+            chase = menu.addAction("Walk around on its own")
+            chase.setCheckable(True)
+            chase.setChecked(args.wander)
+
+            def set_wander(on):
+                args.wander = args.chase = on
+                for c in cats:
+                    c.args.wander = on
+                    c.args.chase = on
+            chase.toggled.connect(set_wander)
+            for name, label in (("scratch", "Scratch!"), ("play", "Play with a butterfly")):
+                if name in cat.anims:
+                    act = menu.addAction(label)
+                    act.triggered.connect(lambda _=False, n=name: [c.do_gesture(n) for c in cats])
+            menu.addAction("Take a nap").triggered.connect(lambda: [c.nap() for c in cats])
+            menu.addSeparator()
+            self.coats_menu(menu)
+            menu.addSeparator()
+            menu.addAction("Quit").triggered.connect(self.app.quit)
+        menu.aboutToShow.connect(build)   # rebuilt each time, so it matches the cats
+        build()
+        tray.setContextMenu(menu)
+        tray.setToolTip("Pishi")
+        tray.show()
+        tray._menu = menu
+        self.tray = tray
+        return tray
 
 
 def main():
@@ -859,8 +963,9 @@ def main():
                     help="size multiplier, e.g. 0.7 or 1.5 (default 1)")
     ap.add_argument("--speed", type=float, default=None,
                     help="walking pace multiplier, e.g. 0.7 slower or 1.5 faster (default 1)")
-    ap.add_argument("--coat", choices=COATS + ("both",), default="white",
-                    help="white or black cat, or 'both' for one of each (default white)")
+    ap.add_argument("--coat", choices=COATS + ("both",), default=None,
+                    help="white or black cat, or 'both' for one of each "
+                         "(default: the cats you had last time, else one white cat)")
     ap.add_argument("--color", choices=sorted(PALETTES), default="ginger",
                     help="coat colour for the pixel cat")
     ap.add_argument("--wander", action="store_true",
@@ -875,7 +980,7 @@ def main():
                     help="let clicks pass through the cat (no clicking or dragging it)")
     ap.add_argument("--no-run", dest="run", action="store_false",
                     help="always walk, even for long drags")
-    ap.add_argument("--cats", type=int, default=1,
+    ap.add_argument("--cats", type=int, default=None,
                     help="how many cats (default 1; extra cats take turns being white and black)")
     args = ap.parse_args()
     if not args.wander:
@@ -896,17 +1001,25 @@ def main():
     keepalive.timeout.connect(lambda: None)
     keepalive.start(250)
 
-    cats = []
     colors = sorted(PALETTES)
-    n = max(1, args.cats)
-    if args.coat == "both":
-        args.coat, n = "white", max(2, n)
-    first = COATS.index(args.coat)
-    for i in range(n):
-        # extra cats take turns: white/black photo cats, other pixel coats
-        spawn_cat(args, cats, COATS[(first + i) % len(COATS)],
-                  colors[(colors.index(args.color) + i) % len(colors)])
-    tray = make_tray(app, cats)
+    if args.coat is None and args.cats is None:
+        # no options given: bring back the cats from last time
+        coats = [k for k in load_settings().get("coats", []) if k in COATS][:20]
+    else:
+        coats = []
+    if not coats:
+        n = max(1, args.cats or 1)
+        coat = args.coat or "white"
+        if coat == "both":
+            coat, n = "white", max(2, n)
+        first = COATS.index(coat)
+        # extra cats take turns being white and black
+        coats = [COATS[(first + i) % len(COATS)] for i in range(n)]
+    args.coat = coats[0]
+    cats = Cats(app, args)
+    for i, coat in enumerate(coats):
+        cats.add(coat, colors[(colors.index(args.color) + i) % len(colors)], remember=False)
+    cats.make_tray()
 
     run = getattr(app, "exec", None) or app.exec_
     sys.exit(run())
