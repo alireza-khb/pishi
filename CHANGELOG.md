@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 (2026-12-10)
+
+- Right-click a cat: *Make it white* / *Make it black*, add a cat, or send this cat away (the white one too).
+- Tray menu: *Cat colour* switches all cats to white or black; *Send the white/black cat away*.
+- Pishi remembers your cats (colours and how many) in `~/.config/pishi/settings.json` and starts with them next time.
+
 ## 2.2.0 (2026-12-09)
 
 - New **black cat**: the same animations, recoloured (amber eyes, red collar, gold bell). Frames in `cat/black/`.
